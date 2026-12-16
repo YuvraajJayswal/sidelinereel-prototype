@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SidelineReel</title>
+<style>
+  :root{
+    --green:#1f7a4d; --green-2:#2e9a64; --ink:#15181d; --muted:#6b7280;
+    --line:#e7e9ee; --bg:#f4f5f7; --card:#ffffff; --danger:#b4431a; --amber:#b7791f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:#dfe2e7;color:var(--ink);display:flex;align-items:center;justify-content:center;
+    min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  .phone{
+    width:390px;height:844px;max-height:100vh;background:var(--bg);border-radius:28px;overflow:hidden;
+    position:relative;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(16,24,40,.22);
+  }
+  @media (max-width:500px){
+    body{background:var(--bg)}
+    .phone{width:100%;height:100vh;border-radius:0;box-shadow:none}
+  }
+
+  .top{background:var(--card);padding:56px 20px 14px;border-bottom:1px solid var(--line);flex:none}
+  .brand{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);font-weight:700}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .top h1{font-size:26px;margin-top:8px;letter-spacing:-.02em;font-weight:700}
+  .top .sub{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.4}
+
+  .content{flex:1;overflow-y:auto;padding:16px 16px 118px;-webkit-overflow-scrolling:touch}
+
+  .tabbar{
+    position:absolute;bottom:0;left:0;right:0;height:86px;background:var(--card);
+    border-top:1px solid var(--line);display:flex;padding-bottom:22px;
+  }
+  .tab{flex:1;background:none;border:0;font:inherit;font-size:12px;font-weight:600;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+  .tab.on{color:var(--green)}
+  .tab svg{width:24px;height:24px}
+
+  .card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 6px 16px rgba(16,24,40,.06);
+    overflow:hidden;margin-bottom:14px}
+  .thumb{height:136px;position:relative;display:flex;align-items:flex-end;justify-content:flex-end;padding:12px}
+  .g1{background:linear-gradient(135deg,#1f7a4d,#0d3b26)}
+  .g2{background:linear-gradient(135deg,#3b6fd6,#1b2f6b)}
+  .g3{background:linear-gradient(135deg,#d9822b,#7a3d12)}
+  .g4{background:linear-gradient(135deg,#8a4fd6,#3d1f6b)}
+  .g5{background:linear-gradient(135deg,#c2415a,#5c1a28)}
+  .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;
+    background:rgba(255,255,255,.22);display:grid;place-items:center}
+  .play::after{content:"";border-left:15px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+  .chip{background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
+
+  .body{padding:14px 16px 16px}
+  .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .title{font-weight:650;font-size:16px}
+  .meta{color:var(--muted);font-size:13px;margin-top:3px}
+  .pill{font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;background:#fdf1dc;color:#8a5a12;white-space:nowrap}
+  .pill.report{background:#fbeae1;color:var(--danger)}
+  .conf{margin-top:14px}
+  .conf-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .conf-label b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .bar{height:6px;border-radius:6px;background:#eceef2;overflow:hidden;position:relative}
+  .bar span{display:block;height:100%;background:var(--amber);border-radius:6px}
+  .bar.hi span{background:var(--green-2)}
+  .bar::after{content:"";position:absolute;top:-3px;bottom:-3px;left:85%;width:2px;background:var(--ink);opacity:.35}
+
+  .actions{display:flex;gap:8px;margin-top:14px}
+  .btn{flex:1;border:0;border-radius:12px;padding:12px 10px;font:inherit;font-weight:650;font-size:14px;cursor:pointer;
+    background:#eef0f4;color:var(--ink)}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.danger{background:#fbeae1;color:var(--danger)}
+  .btn.ghost{background:#fff;border:1px solid var(--line)}
+  .btn:active{transform:scale(.98)}
+  .btn.wide{flex:none;width:100%;margin-top:0}
+  .btn.small{flex:none;padding:9px 14px;font-size:13px}
+
+  .roster{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .roster button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .roster button:active{background:#eef0f4}
+
+  .section-title{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin:22px 4px 10px}
+  .auto{background:var(--card);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.06);overflow:hidden}
+  .auto-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
+  .auto-row:first-child{border-top:0}
+  .auto-row .m{color:var(--muted);font-size:12px;margin-top:2px}
+  .auto-row .score{font-weight:700;color:var(--green);font-variant-numeric:tabular-nums;font-size:13px}
+  .reset{display:block;margin:16px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+
+  .seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;background:var(--card);
+    padding:12px 14px;border-radius:16px;font-size:14px;font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  .switch{position:relative;width:46px;height:28px;border-radius:999px;background:#d8dce3;border:0;cursor:pointer;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch.on{background:var(--green)}
+  .switch.on::after{transform:translateX(18px)}
+
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .tile{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  .tile .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .tile .l{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.3}
+  .tile.warn .n{color:var(--amber)}
+
+  .group{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  .group h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+  .group .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
+  .stepper{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .stepper .label{font-size:14px;font-weight:600}
+  .stepper .ctrl{display:flex;align-items:center;gap:12px}
+  .stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;font-weight:600}
+  .stepper .val{font-size:22px;font-weight:700;min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip-x{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:7px 10px 7px 12px;font:inherit;font-size:13px;font-weight:600;background:#fff;cursor:pointer}
+  .chip-x em{font-style:normal;color:var(--muted);font-weight:700}
+  .input-row{display:flex;gap:8px;margin-top:12px}
+  .input-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;background:#fff}
+  .list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+  .list-row:first-of-type{border-top:0;padding-top:0}
+  .list-row .m{color:var(--muted);font-size:12px}
+  .list-row .tag{font-size:11px;font-weight:700;color:var(--green);background:#e4f3ea;padding:4px 8px;border-radius:999px;white-space:nowrap}
+  .list-row .tag.off{color:var(--muted);background:#eef0f4}
+
+  .empty{text-align:center;padding:48px 24px;color:var(--muted);font-size:14px;line-height:1.5}
+  .empty .tick{width:56px;height:56px;border-radius:50%;background:#e4f3ea;color:var(--green);display:grid;place-items:center;margin:0 auto 14px;font-size:26px;font-weight:700}
+  .empty h2{color:var(--ink);font-size:18px;margin-bottom:6px}
+  .empty .btn{margin-top:20px}
+
+  .toast{position:absolute;left:16px;right:16px;bottom:100px;background:var(--ink);color:#fff;padding:13px 15px;border-radius:14px;
+    font-size:14px;font-weight:500;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:5}
+  .toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="top" id="top"></div>
+  <div class="content" id="view"></div>
+  <nav class="tabbar">
+    <button class="tab on" data-tab="review">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      <span>Review</span>
+    </button>
+    <button class="tab" data-tab="family">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 000-7.8z"/></svg>
+      <span>Family</span>
+    </button>
+    <button class="tab" data-tab="club">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+      <span>Club</span>
+    </button>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+  // ---------- Fixed data ----------
+  const DEFAULT_THRESHOLD = 85;
+  const DEFAULT_PAIRS = [[1, 11], [4, 14], [6, 9]];
+
+  const ROSTER = [
+    { name: 'Emma Walsh',   no: 14 },
+    { name: 'Jordan Bell',  no: 4 },
+    { name: 'Liam Carter',  no: 1 },
+    { name: 'Tyler Brooks', no: 11 },
+    { name: 'Olivia Shaw',  no: 7 },
+    { name: 'Ava Mitchell', no: 9 }
+  ];
+
+  // Clips already on reels before this week's routing
+  const SEED_REELS = {
+    'Emma Walsh':   [{ id: 's1', title: 'Breakaway assist', time: '0:52', g: 'g1' }],
+    'Jordan Bell':  [{ id: 's2', title: 'Clearance',        time: '0:55', g: 'g2' }],
+    'Liam Carter':  [],
+    'Tyler Brooks': [{ id: 's3', title: 'Sliding stop',     time: '0:37', g: 'g3' }],
+    'Olivia Shaw':  [{ id: 's4', title: 'Through ball',     time: '1:48', g: 'g4' }],
+    'Ava Mitchell': []
+  };
+
+  // This week's first batch from the footage pipeline
+  const INCOMING = [
+    { id: 'c1', title: 'Header goal',      time: '0:18', suggested: 'Emma Walsh',   conf: 93, g: 'g5' },
+    { id: 'c2', title: 'Corner assist',    time: '1:30', suggested: 'Olivia Shaw',  conf: 91, g: 'g2' },
+    { id: 'c3', title: 'Penalty save',     time: '0:41', suggested: 'Jordan Bell',  conf: 58, g: 'g3' },
+    { id: 'c4', title: 'Breakaway goal',   time: '1:12', suggested: 'Tyler Brooks', conf: 64, g: 'g4' },
+    { id: 'c5', title: 'Midfield tackle',  time: '2:03', suggested: 'Olivia Shaw',  conf: 71, g: 'g1' },
+    { id: 'c6', title: 'Long pass',        time: '1:21', suggested: 'Liam Carter',  conf: 97, g: 'g2' },
+    { id: 'c7', title: 'Goal celebration', time: '2:40', suggested: 'Olivia Shaw',  conf: 86, g: 'g5' },
+    { id: 'c8', title: 'Diving stop',      time: '0:37', suggested: 'Ava Mitchell', conf: 88, g: 'g3' }
+  ];
+
+  // Later batches, released one at a time from the Club tab
+  const POOL = [
+    { id: 'e1', title: 'Assist',                   time: '1:05', suggested: 'Olivia Shaw',  conf: 89, g: 'g2' },
+    { id: 'e2', title: 'Shot on target',           time: '0:58', suggested: 'Emma Walsh',   conf: 95, g: 'g1' },
+    { id: 'e3', title: 'Tackle won',               time: '2:15', suggested: 'Olivia Shaw',  conf: 79, g: 'g4' },
+    { id: 'e4', title: 'Save',                     time: '1:44', suggested: 'Liam Carter',  conf: 93, g: 'g3' },
+    { id: 'e5', title: 'Pass to striker',          time: '0:21', suggested: 'Tyler Brooks', conf: 82, g: 'g5' },
+    { id: 'e6', title: 'Run down the wing',        time: '2:31', suggested: 'Olivia Shaw',  conf: 92, g: 'g2' },
+    { id: 'e7', title: 'Penalty goal',             time: '1:58', suggested: 'Ava Mitchell', conf: 90, g: 'g4' },
+    { id: 'e8', title: 'Corner header',            time: '0:47', suggested: 'Jordan Bell',  conf: 87, g: 'g3' },
+    { id: 'e9', title: 'Final whistle celebration',time: '2:52', suggested: 'Emma Walsh',   conf: 88, g: 'g5' }
+  ];
+
+  // ---------- Helpers ----------
+  const numOf = name => ROSTER.find(r => r.name === name).no;
+  const firstName = name => name.split(' ')[0];
+  const reelClip = c => ({ id: c.id, title: c.title, time: c.time, g: c.g });
+  const isLookalike = no => LOOKALIKE_PAIRS.some(p => p.includes(no));
+  const partnerOf = no => {
+    const p = LOOKALIKE_PAIRS.find(p => p.includes(no));
+    return p ? p.find(x => x !== no) : null;
+  };
+  const totalOnReels = () => Object.values(reels).reduce((n, list) => n + list.length, 0);
+
+  // ---------- State ----------
+  let tab, kid, reels, queue, autoPublished, reassigning, recapSent, notifyOn;
+  let THRESHOLD, LOOKALIKE_PAIRS, counters, poolIdx, batchRound;
+  let toastTimer;
+  const $ = s => document.querySelector(s);
+  const view = $('#view');
+
+  // The spec's routing rule, applied to each incoming clip
+  function route(clips) {
+    clips.forEach(c => {
+      const no = numOf(c.suggested);
+      if (!isLookalike(no) && c.conf >= THRESHOLD) {
+        reels[c.suggested].push(reelClip(c));
+        autoPublished.push(c);
+      } else {
+        queue.push({
+          id: c.id, title: c.title, time: c.time, suggested: c.suggested, conf: c.conf, g: c.g,
+          pair: isLookalike(no) ? `#${no} / #${partnerOf(no)}` : null,
+          flagged: false
+        });
+      }
+    });
+  }
+
+  function init() {
+    tab = 'review';
+    kid = 'Emma Walsh';
+    reassigning = null;
+    recapSent = false;
+    notifyOn = true;
+    THRESHOLD = DEFAULT_THRESHOLD;
+    LOOKALIKE_PAIRS = DEFAULT_PAIRS.map(p => p.slice());
+    counters = { flagged: 0, shared: 0, approved: 0, reassigned: 0, discarded: 0 };
+    reels = JSON.parse(JSON.stringify(SEED_REELS));
+    queue = [];
+    autoPublished = [];
+    poolIdx = 0;
+    batchRound = 0;
+    route(INCOMING.map(c => ({ ...c })));
+  }
+
+  function reset() {
+    init();
+    render();
+    toast('Demo reset');
+  }
+
+  // ---------- Rendering ----------
+  function thumb(c) {
+    return `<div class="thumb ${c.g}"><div class="play"></div><span class="chip">${c.time}</span></div>`;
+  }
+
+  function setTop(brand, title, sub) {
+    $('#top').innerHTML = `
+      <div class="brand"><span class="dot"></span>SidelineReel · ${brand}</div>
+      <h1>${title}</h1>
+      <div class="sub">${sub}</div>`;
+  }
+
+  function reviewCard(c) {
+    const isOpen = reassigning === c.id;
+    const pill = c.flagged
+      ? `<span class="pill report">Parent reported</span>`
+      : (c.pair ? `<span class="pill">Look-alike ${c.pair}</span>` : '');
+    const meta = c.flagged
+      ? `Parent says this isn't ${firstName(c.suggested)}'s`
+      : `Suggested: ${c.suggested} · #${numOf(c.suggested)}`;
+    const conf = c.flagged ? '' : `
+      <div class="conf">
+        <div class="conf-label"><span>Match confidence</span><b>${c.conf}%</b></div>
+        <div class="bar ${c.conf >= THRESHOLD ? 'hi' : ''}"><span style="width:${c.conf}%"></span></div>
+      </div>`;
+    const approve = c.flagged ? '' :
+      `<button class="btn primary" data-act="approve" data-id="${c.id}">Approve</button>`;
+    const options = ROSTER.filter(r => !(c.flagged && r.name === c.suggested));
+    const picker = isOpen
+      ? `<div class="roster">${options.map(r =>
+          `<button data-act="to" data-id="${c.id}" data-name="${r.name}">#${r.no} ${r.name}</button>`).join('')}</div>`
+      : '';
+    return `
+      <div class="card">
+        ${thumb(c)}
+        <div class="body">
+          <div class="row">
+            <div>
+              <div class="title">${c.title}</div>
+              <div class="meta">${meta}</div>
+            </div>
+            ${pill}
+          </div>
+          ${conf}
+          <div class="actions">
+            ${approve}
+            <button class="btn ghost" data-act="open" data-id="${c.id}">${isOpen ? 'Cancel' : 'Reassign'}</button>
+            <button class="btn danger" data-act="discard" data-id="${c.id}">Discard</button>
+          </div>
+          ${picker}
+        </div>
+      </div>`;
+  }
+
+  function renderReview() {
+    const n = queue.length;
+    setTop('Coach', 'Review queue',
+      n ? `${n} clip${n > 1 ? 's' : ''} to decide before the recap sends`
+        : `Nothing left to decide. Clips at ${THRESHOLD}%+ publish automatically.`);
+
+    let html = '';
+    if (n) {
+      html += queue.map(reviewCard).join('');
+    } else {
+      html += recapSent
+        ? `<div class="empty"><div class="tick">✓</div><h2>Recap sent</h2>
+             <p>Every family on the roster has this week's highlights.</p></div>`
+        : `<div class="empty"><div class="tick">✓</div><h2>All clear</h2>
+             <p>Every clip is resolved. This week's recap is ready to send to 214 families.</p>
+             <button class="btn primary wide" data-act="send">Send weekly recap</button></div>`;
+    }
+
+    if (autoPublished.length) {
+      html += `<div class="section-title">Published automatically</div><div class="auto">${
+        autoPublished.map(c => `
+          <div class="auto-row">
+            <div><div>${c.title}</div><div class="m">${c.suggested} · #${numOf(c.suggested)}</div></div>
+            <span class="score">${c.conf}%</span>
+          </div>`).join('')}</div>`;
+    }
+    html += `<button class="reset" data-act="reset">Reset demo</button>`;
+    view.innerHTML = html;
+  }
+
+  function renderFamily() {
+    setTop('Family', 'Highlights', `This week's reel for ${kid} · #${numOf(kid)}`);
+
+    const toggle = `
+      <div class="toggle-row">
+        <span>Notify me when a new reel is ready</span>
+        <button class="switch ${notifyOn ? 'on' : ''}" data-act="notify" aria-label="Notifications"></button>
+      </div>`;
+
+    const chips = `<div class="seg">${ROSTER.map(r =>
+      `<button class="${r.name === kid ? 'on' : ''}" data-act="kid" data-name="${r.name}">${firstName(r.name)}</button>`
+    ).join('')}</div>`;
+
+    const list = reels[kid];
+    const cards = list.length
+      ? list.map(c => `
+          <div class="card">
+            ${thumb(c)}
+            <div class="body">
+              <div class="title">${c.title}</div>
+              <div class="meta">${c.time} · ${firstName(kid)}'s reel</div>
+              <div class="actions">
+                <button class="btn ghost" data-act="share" data-id="${c.id}">Share</button>
+                <button class="btn ghost" data-act="flag" data-id="${c.id}">This isn't my kid</button>
+              </div>
+            </div>
+          </div>`).join('')
+      : `<div class="empty"><h2>No highlights yet</h2><p>Clips the coach approves will show up here.</p></div>`;
+
+    view.innerHTML = toggle + chips + cards;
+  }
+
+  function renderClub() {
+    setTop('Club', 'Season', 'Ridgeline Youth Soccer · U12 Blue (demo)');
+
+    const published = totalOnReels();
+    const flagRate = published ? ((counters.flagged / published) * 100).toFixed(1) : '0.0';
+    const pending = POOL.length - poolIdx;
+
+    const tiles = `
+      <div class="tiles">
+        <div class="tile"><div class="n">${published}</div><div class="l">Clips on reels this season</div></div>
+        <div class="tile ${counters.flagged ? 'warn' : ''}"><div class="n">${flagRate}</div><div class="l">Parent wrong-kid flags per 100 clips</div></div>
+        <div class="tile"><div class="n">${queue.length}</div><div class="l">Waiting in coach queue</div></div>
+        <div class="tile"><div class="n">71%</div><div class="l">Reels opened, last 90 days (demo)</div></div>
+      </div>`;
+
+    const threshold = `
+      <div class="group">
+        <h3>Routing rules</h3>
+        <div class="stepper">
+          <span class="label">Auto-publish at or above</span>
+          <div class="ctrl">
+            <button data-act="thr" data-d="-5" aria-label="Lower">−</button>
+            <span class="val">${THRESHOLD}%</span>
+            <button data-act="thr" data-d="5" aria-label="Raise">+</button>
+          </div>
+        </div>
+        <div class="hint">Look-alike numbers always go to the coach, whatever the score. Changes apply to the next batch.</div>
+      </div>`;
+
+    const pairs = `
+      <div class="group">
+        <h3>Look-alike jersey pairs</h3>
+        <div class="chips">${LOOKALIKE_PAIRS.map((p, i) =>
+          `<button class="chip-x" data-act="rm-pair" data-i="${i}">#${p[0]} / #${p[1]} <em>×</em></button>`).join('')}</div>
+        <div class="input-row">
+          <input id="pair-in" placeholder="e.g. 3 / 8" inputmode="numeric" autocomplete="off">
+          <button class="btn primary small" data-act="add-pair">Add</button>
+        </div>
+      </div>`;
+
+    const batch = `
+      <div class="group">
+        <h3>Footage pipeline</h3>
+        <div class="list-row">
+          <div><div>${pending} clip${pending === 1 ? '' : 's'} waiting</div><div class="m">Next batch uses the current rules</div></div>
+          <button class="btn primary small" data-act="batch" ${pending ? '' : 'disabled style="opacity:.5"'}>Load next batch</button>
+        </div>
+      </div>`;
+
+    const roster = `
+      <div class="group">
+        <h3>Roster · ${ROSTER.length} players</h3>
+        ${ROSTER.map(r => `
+          <div class="list-row">
+            <div><div>${r.name}</div><div class="m">Jersey #${r.no}</div></div>
+            <span class="tag ${r.no === 14 || r.no === 4 || r.no === 1 || r.no === 11 || r.no === 6 || r.no === 9 ? '' : 'off'}">${
+              [14, 4, 1, 11, 6, 9].includes(r.no) ? 'Look-alike' : 'Clear number'}</span>
+          </div>`).join('')}
+        <div class="input-row"><button class="btn ghost wide" data-act="add-player">Add player</button></div>
+      </div>`;
+
+    const season = `
+      <div class="group">
+        <h3>Season</h3>
+        <div class="list-row"><span>Families on roster</span><b>214</b></div>
+        <div class="list-row"><span>Renewal</span><span class="m">January 15, 2027</span></div>
+        <div class="list-row"><span>Plan</span><span class="m">Club, 40 teams (demo)</span></div>
+        <div class="input-row"><button class="btn ghost wide" data-act="export">Export season report</button></div>
+      </div>`;
+
+    view.innerHTML = tiles + threshold + pairs + batch + roster + season;
+  }
+
+  function render() {
+    if (tab === 'review') renderReview();
+    else if (tab === 'family') renderFamily();
+    else renderClub();
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  }
+
+  function take(id) {
+    const i = queue.findIndex(c => c.id === id);
+    return i < 0 ? null : queue.splice(i, 1)[0];
+  }
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ---------- Actions ----------
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act], [data-tab]');
+    if (!el || el.disabled) return;
+
+    if (el.dataset.tab) {
+      tab = el.dataset.tab;
+      reassigning = null;
+      view.scrollTop = 0;
+      render();
+      return;
+    }
+
+    const { act, id, name, i, d } = el.dataset;
+    switch (act) {
+      case 'approve': {
+        const c = take(id);
+        if (c) { reels[c.suggested].push(reelClip(c)); counters.approved++; toast(`Added to ${firstName(c.suggested)}'s reel`); }
+        break;
+      }
+      case 'open':
+        reassigning = reassigning === id ? null : id;
+        break;
+      case 'to': {
+        const c = take(id);
+        if (c) { reels[name].push(reelClip(c)); counters.reassigned++; reassigning = null; toast(`Reassigned to ${name}`); }
+        break;
+      }
+      case 'discard': {
+        const c = take(id);
+        if (c) { counters.discarded++; toast('Clip discarded'); }
+        reassigning = null;
+        break;
+      }
+      case 'send':
+        recapSent = true;
+        toast('Weekly recap sent to 214 families');
+        break;
+      case 'kid':
+        kid = name;
+        break;
+      case 'share':
+        counters.shared++;
+        toast('Share sheet opened (demo)');
+        break;
+      case 'notify':
+        notifyOn = !notifyOn;
+        toast(notifyOn ? 'Reel notifications on' : 'Reel notifications off');
+        break;
+      case 'flag': {
+        const clip = reels[kid].find(c => c.id === id);
+        if (clip) {
+          reels[kid] = reels[kid].filter(c => c.id !== id);
+          counters.flagged++;
+          queue.push({
+            id: 'f' + Date.now(), title: clip.title, time: clip.time,
+            suggested: kid, conf: null, pair: null, flagged: true, g: clip.g
+          });
+          recapSent = false;
+          toast('Removed from the reel. The coach has been asked to review it.');
+        }
+        break;
+      }
+      case 'thr':
+        THRESHOLD = Math.min(95, Math.max(70, THRESHOLD + Number(d)));
+        toast(`Auto-publish threshold set to ${THRESHOLD}%`);
+        break;
+      case 'add-pair': {
+        const raw = ($('#pair-in').value || '').split('/').map(s => parseInt(s.trim(), 10));
+        const [a, b] = raw;
+        if (raw.length !== 2 || isNaN(a) || isNaN(b) || a < 0 || b < 0 || a === b) {
+          toast('Enter two different numbers, like 3 / 8');
+          break;
+        }
+        if (LOOKALIKE_PAIRS.some(p => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a))) {
+          toast('That pair is already on the list');
+          break;
+        }
+        LOOKALIKE_PAIRS.push([a, b]);
+        toast(`Added look-alike pair #${a} / #${b}`);
+        break;
+      }
+      case 'rm-pair': {
+        const [a, b] = LOOKALIKE_PAIRS[Number(i)];
+        LOOKALIKE_PAIRS.splice(Number(i), 1);
+        toast(`Removed #${a} / #${b}`);
+        break;
+      }
+      case 'batch': {
+        if (poolIdx >= POOL.length) { toast('No more clips in the pipeline (demo)'); break; }
+        batchRound++;
+        const batch = POOL.slice(poolIdx, poolIdx + 3).map(c => ({ ...c, id: `${c.id}-${batchRound}` }));
+        poolIdx += batch.length;
+        route(batch);
+        toast(`${batch.length} clips routed at the ${THRESHOLD}% threshold`);
+        break;
+      }
+      case 'add-player':
+        toast('Invite sent to the parent (demo)');
+        break;
+      case 'export':
+        toast('Season report exported (demo)');
+        break;
+      case 'reset':
+        reset();
+        return;
+    }
+    render();
+  });
+
+  init();
+  render();
+</script>
+</body>
+</html>
